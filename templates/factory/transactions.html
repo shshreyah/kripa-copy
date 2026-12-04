@@ -1,0 +1,39 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}{% if is_production %}Production{% else %}Sales{% endif %} | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading">
+    {% if is_production %}
+      <h1>Production batches</h1>
+      {% if perms.factory.add_productionbatch %}<a class="action" href="{% url 'production_create' %}">Log production</a>{% endif %}
+    {% else %}
+      <h1>Sales</h1><a class="action" href="{% url 'sale_create' %}">Create sale</a>
+    {% endif %}
+  </div>
+  <section class="ims-panel">
+    <div class="table-scroll"><table class="ims-table">
+      <thead><tr>
+        <th scope="col">{% if is_production %}Batch{% else %}Invoice{% endif %}</th>
+        <th scope="col">Date</th>
+        {% if is_production %}<th scope="col">Logged by</th>{% else %}<th scope="col">Customer</th><th scope="col">Total (NPR)</th>{% endif %}
+      </tr></thead>
+      <tbody>
+        {% for record in page.object_list %}
+          <tr>
+            {% if is_production %}
+              <td><a href="{% url 'production_detail' record.pk %}">{{ record }}</a></td>
+              <td>{{ record.production_date|date:"j M Y" }}</td><td>{{ record.created_by.get_username }}</td>
+            {% else %}
+              <td><a href="{% url 'sale_detail' record.pk %}">{{ record.invoice_number }}</a></td>
+              <td>{{ record.sale_date|date:"j M Y" }}</td><td>{{ record.customer.name }}</td>
+              <td>Rs. {{ record.total|floatformat:"2g" }}</td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% if not page.object_list %}
+      <p class="empty-message">{% if is_production %}No production batches recorded.{% else %}No sales recorded.{% endif %}</p>
+    {% endif %}
+    {% include "factory/pagination.html" %}
+  </section>
+{% endblock %}

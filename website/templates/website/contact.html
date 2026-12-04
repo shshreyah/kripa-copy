@@ -1,0 +1,22 @@
+{% extends "website/base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="shell section info-grid">
+  <div>
+    <h1 class="site-title">Contact Us</h1>
+    <dl class="contact-facts">
+      <div><dt>Factory &amp; Office</dt><dd>{{ contact.address|default:"Pokhara, Nepal" }}</dd></div>
+      {% if contact.phones %}<div><dt>Phone</dt><dd>{% for phone in contact.phones %}<a href="tel:{{ phone.href }}">{{ phone.label }}</a>{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd></div>{% endif %}
+      {% if contact.email %}<div><dt>Email</dt><dd><a href="mailto:{{ contact.email }}">{{ contact.email }}</a></dd></div>{% endif %}
+      {% if contact.hours %}<div><dt>Business Hours</dt><dd>{{ contact.hours }}</dd></div>{% endif %}
+    </dl>
+  </div>
+  <div class="info-card">
+    <h2>How can we help?</h2>
+    <p>For wholesale pricing, custom covers or other product questions, send us a message.</p>
+    <a class="button button-amber" href="{% url 'website:quote' %}">Get a Quote</a>
+    <p>Already ordered? <a class="text-link" href="{% url 'shop:orders' %}">Check your order status</a>.</p>
+  </div>
+</section>
+<section class="shell contact-map" aria-label="Factory and office location">{% include "website/location_map.html" %}</section>
+{% endblock %}

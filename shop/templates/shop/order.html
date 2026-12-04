@@ -1,0 +1,38 @@
+{% extends "shop/base.html" %}
+{% block title %}Order {{ order }}{% endblock %}
+{% block content %}
+<section class="shell shop-section">
+  <a class="text-link" href="{% url 'shop:orders' %}">My Orders</a>
+  <h1>Order {{ order }}</h1>
+  <p><strong>{{ order.get_status_display }}</strong> · {{ order.created_at|date:"j M Y" }}</p>
+  {% if order.status == "pending" %}<p>Your order was sent to Kripa Group. We’ll contact you to confirm availability, delivery and payment.</p>{% endif %}
+  {% if order.tracking_steps %}
+    <ol class="order-tracking" aria-label="Order progress">
+      {% for step in order.tracking_steps %}
+        <li{% if step.current %} aria-current="step"{% elif step.done %} class="complete"{% endif %}>{{ step.label }}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+  {% for line in order.lines.all %}
+    <article class="shop-cart-line">
+      <div><h3>{{ line.product_name }}</h3><p>{{ line.packs }} pack{{ line.packs|pluralize }} · {{ line.units_per_pack }} per pack</p></div><strong>NPR {{ line.amount|floatformat:"2g" }}</strong>
+    </article>
+  {% endfor %}
+  <div class="shop-cart-summary"><h2>Subtotal · NPR {{ order.subtotal|floatformat:"2g" }}</h2></div>
+  {% if feedback_form %}
+    <section class="shop-form-panel feedback-panel">
+      <h2>How was your order?</h2>
+      <form method="post" class="shop-fields">
+        {% csrf_token %}{{ feedback_form.as_div }}
+        <button class="button button-navy" type="submit">Send Feedback</button>
+      </form>
+    </section>
+  {% elif order.feedback_at %}
+    <section class="shop-form-panel feedback-panel">
+      <h2>Thank you for your feedback</h2>
+      <p><strong>{{ order.feedback_rating }} / 5</strong></p>
+      {% if order.feedback_comment %}<p>{{ order.feedback_comment|linebreaksbr }}</p>{% endif %}
+    </section>
+  {% endif %}
+</section>
+{% endblock %}

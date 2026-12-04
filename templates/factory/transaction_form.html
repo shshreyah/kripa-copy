@@ -1,0 +1,24 @@
+{% extends "factory/ims_base.html" %}
+{% load static %}
+{% block title %}{{ title }} | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading"><h1>{{ title }}</h1><a href="{% url back_route %}">Back to list</a></div>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="ims-panel ims-fields">{{ form.as_div }}</div>
+    {% for heading, line_set in sections %}
+      <fieldset class="ims-panel transaction-lines" data-line-set>
+        <legend>{{ heading }}</legend>
+        {{ line_set.management_form }}
+        {{ line_set.non_form_errors }}
+        <div data-line-rows>
+          {% for line in line_set %}<div class="line-row ims-fields">{{ line.as_div }}</div>{% endfor %}
+        </div>
+        <template><div class="line-row ims-fields">{{ line_set.empty_form.as_div }}</div></template>
+        <button class="action action-outline action-small" type="button" data-add-line hidden>Add line</button>
+      </fieldset>
+    {% endfor %}
+    <button class="action" type="submit">{{ submit_label }}</button>
+  </form>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'factory/js/line_items.js' %}"></script>{% endblock %}

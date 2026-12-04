@@ -1,0 +1,26 @@
+{% extends "website/base.html" %}
+{% load static %}
+{% block title %}Get a Quote{% endblock %}
+{% block head %}<script src="{% static 'website/quote.js' %}" defer></script>{% endblock %}
+{% block content %}
+<section class="shell section contact-grid" aria-labelledby="quote-title">
+  <div class="contact-info">
+    <p class="eyebrow">Wholesale &amp; custom orders</p>
+    <h1 class="site-title" id="quote-title">Get a Quote</h1>
+    <p>Tell us which products you need, your estimated quantity and where you’d like them delivered. We’ll follow up with pricing and availability.</p>
+  </div>
+  <form class="inquiry-form" id="inquiry-form" method="post" action="{% url 'website:quote' %}">
+    {% csrf_token %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    <div id="inquiry-result" class="form-result{% if received %} success{% elif form.errors %} error{% endif %}" role="status" tabindex="-1">{% if received %}Thank you. Your wholesale inquiry has been received.{% endif %}{% if form.errors %}{{ form.non_field_errors }}{% for field in form.hidden_fields %}{{ field.errors }}{% endfor %}{% endif %}</div>
+    <div class="field-grid">
+      {% for field in form.visible_fields %}
+        <div class="form-field{% if field.name == 'order_details' %} full-field{% endif %}">
+          {{ field.label_tag }}{{ field }}<div class="field-errors" id="error-{{ field.name }}">{{ field.errors }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <button class="button button-navy" type="submit">Send Quote Request</button>
+  </form>
+</section>
+{% endblock %}

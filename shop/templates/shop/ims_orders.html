@@ -1,0 +1,30 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}Website Orders | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading"><div><h1>Website Orders</h1><p class="ims-date">{{ new_count }} awaiting processing</p></div></div>
+  <section class="ims-panel">
+    <form method="get" class="register-filter" aria-label="Filter website orders">
+      <div><label for="order-search">Search orders</label><input class="form-control" id="order-search" name="q" value="{{ query }}" placeholder="Order number, customer or phone"></div>
+      <div><label for="order-status">Status</label><select class="form-select" id="order-status" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></div>
+      <button type="submit" class="action action-outline">Filter</button>
+    </form>
+    <div class="table-scroll"><table class="ims-table">
+      <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">District</th><th scope="col">Subtotal</th><th scope="col">Status</th><th scope="col">Placed</th></tr></thead>
+      <tbody>
+        {% for order in page %}
+          <tr><th scope="row"><a href="{% url 'ims:website_order' order.pk %}">{{ order }}</a></th><td>{{ order.name }}</td><td>{{ order.district }}</td><td>NPR {{ order.subtotal|floatformat:"2g" }}</td><td>{{ order.get_status_display }}</td><td>{{ order.created_at|date:"j M Y, g:i a" }}</td></tr>
+        {% empty %}<tr><td colspan="6">No website orders match this view.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    {% if page.has_other_pages %}
+      <nav class="pagination-links" aria-label="Order pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;status={{ status|urlencode }}&amp;q={{ query|urlencode }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;status={{ status|urlencode }}&amp;q={{ query|urlencode }}">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

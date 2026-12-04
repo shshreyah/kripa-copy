@@ -1,0 +1,31 @@
+{% extends "shop/base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<section class="shell shop-section" aria-labelledby="checkout-title">
+  {% if buy_now %}
+    <a class="text-link" href="{% url 'shop:detail' rows.0.item.pk %}">Back to product</a>
+  {% else %}
+    <a class="text-link" href="{% url 'shop:cart' %}">Back to cart</a>
+  {% endif %}
+  <h1 id="checkout-title">Checkout</h1>
+  <div class="checkout-grid">
+    <div class="shop-form-panel">
+      <h2>Delivery details</h2>
+      <form method="post" id="checkout-form" class="shop-fields">
+        {% csrf_token %}{{ form.as_div }}
+      </form>
+    </div>
+    <aside class="shop-form-panel" aria-labelledby="summary-title">
+      <h2 id="summary-title">Order summary</h2>
+      <ul class="checkout-lines">
+        {% for row in rows %}
+          <li><span>{{ row.item.product.name }}<small>{{ row.packs }} pack{{ row.packs|pluralize }} · {{ row.item.units_per_pack }} per pack</small></span><strong>NPR {{ row.amount|floatformat:"2g" }}</strong></li>
+        {% endfor %}
+      </ul>
+      <p class="checkout-total"><strong>Subtotal</strong><strong>NPR {{ subtotal|floatformat:"2g" }}</strong></p>
+      <p>We’ll contact you to confirm availability, delivery charges and payment.</p>
+      <button class="button button-amber" form="checkout-form" type="submit">Place Order</button>
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "website/base.html" %}
+{% load static %}
+{% block title %}About Us{% endblock %}
+{% block content %}
+<section class="shell section info-grid">
+  <div>
+    <p class="eyebrow">About Us</p>
+    <h1 class="site-title">Made in Pokhara, Nepal</h1>
+    <p>Kripa Group manufactures exercise copies, notebooks, registers and stationery for schools, offices and retailers.</p>
+    <p>We offer ruled and plain paper formats, custom covers and wholesale orders. Shop for available packs or request a quote for school, office and distributor orders.</p>
+    <div class="button-row"><a class="button button-navy" href="{% url 'website:products' %}">View Products</a><a class="button button-outline" href="{% url 'website:contact' %}">Contact Us</a></div>
+  </div>
+  <img src="{% static 'website/notebooks.webp' %}" width="1400" height="933" alt="Bound notebooks and an open ruled exercise copy">
+</section>
+{% endblock %}

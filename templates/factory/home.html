@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Kripa Group | Exercise Books &amp; Stationery{% endblock %}
+{% block metadata %}
+  <meta name="description" content="Kripa Group manufactures exercise books, registers, and stationery in Nepal.">
+{% endblock %}
+{% block nav_links %}
+  <a class="nav-link-text public-nav-link" href="#products">Products</a>
+  <a class="nav-link-text public-nav-link" href="#factory">Our factory</a>
+{% endblock %}
+{% block content %}
+  <section class="site-shell hero">
+    <div>
+      <p class="eyebrow">Stationery manufacturing in Nepal</p>
+      <h1>Exercise books for everyday learning.</h1>
+      <p class="hero-copy">Kripa Group manufactures exercise books, registers, and stationery for schools and stationery businesses.</p>
+      <div class="hero-actions">
+        <a class="action" href="#products">Explore products</a>
+        {% if user.is_authenticated %}
+          <a class="action action-outline" href="{% url 'dashboard' %}">Open IMS dashboard</a>
+        {% else %}
+          <a class="action action-outline" href="{% url 'login' %}">Login to IMS</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="cover-art" aria-hidden="true">
+      <div class="notebook notebook-back"></div>
+      <div class="notebook notebook-front">
+        <div class="notebook-label"><span>Kripa Group</span><strong>Exercise Book</strong></div>
+      </div>
+    </div>
+  </section>
+  <section class="products-section" id="products">
+    <div class="site-shell section-spacing">
+      <h2>Our products</h2>
+      <div class="product-grid">
+        <article class="product-card">
+          <div class="paper-swatch ruled" aria-hidden="true"></div>
+          <h3>Exercise books</h3>
+          <p>Single-line, four-line, and blank books in different sizes and page counts.</p>
+        </article>
+        <article class="product-card">
+          <div class="paper-swatch ledger" aria-hidden="true"></div>
+          <h3>Registers</h3>
+          <p>Ruled registers for schools, offices, and day-to-day recordkeeping.</p>
+        </article>
+        <article class="product-card">
+          <div class="paper-swatch plain" aria-hidden="true"></div>
+          <h3>Stationery</h3>
+          <p>Paper stationery for classrooms, offices, and shops.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="site-shell section-spacing factory-section" id="factory">
+    <h2>Our factory</h2>
+    <p>Based in Nepal, Kripa Group turns paper and cover stock into exercise books and registers. Production includes preparing and ruling pages, assembling covers, binding books, and packing finished stock for dispatch.</p>
+  </section>
+{% endblock %}

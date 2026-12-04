@@ -1,0 +1,157 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}Dashboard | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading dashboard-title">
+    <div>
+      <h1>Inventory dashboard</h1>
+      <p class="ims-date">{{ today|date:"l, j F Y" }}</p>
+    </div>
+    <div class="dashboard-actions">
+      {% if perms.website.view_wholesaleinquiry %}
+        <a class="action action-outline" href="{% url 'ims:inquiries' %}">Wholesale inquiries</a>
+      {% endif %}
+      {% if user.is_superuser %}
+        <a class="action action-outline" href="{% url 'receipt_create' %}">
+          {% include 'factory/includes/icon.html' with name='receipt' only %} Receive stock
+        </a>
+      {% endif %}
+      {% if perms.factory.add_productionbatch %}
+        <a class="action" href="{% url 'production_create' %}">
+          {% include 'factory/includes/icon.html' with name='plus' only %} Log production
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <dl class="metric-grid dashboard-metrics">
+    {% if user.is_superuser %}
+      <div class="metric">
+        <dt>{% include 'factory/includes/icon.html' with name='coins' only %} Inventory value</dt>
+        <dd class="metric-currency"><span class="metric-unit">NPR</span> {{ stock_value|floatformat:"-2g" }}</dd>
+      </div>
+    {% else %}
+      <div class="metric">
+        <dt>{% include 'factory/includes/icon.html' with name='box' only %} Raw material SKUs</dt>
+        <dd>{{ raw_count|floatformat:"0g" }}</dd>
+      </div>
+      <div class="metric">
+        <dt>{% include 'factory/includes/icon.html' with name='layers' only %} Product stock SKUs</dt>
+        <dd>{{ finished_count|floatformat:"0g" }}</dd>
+      </div>
+    {% endif %}
+    <div class="metric">
+      <dt>{% include 'factory/includes/icon.html' with name='factory' only %} Produced today</dt>
+      <dd>{{ production_today|floatformat:"0g" }} <span class="metric-unit">pcs</span></dd>
+    </div>
+    {% if user.is_superuser %}
+      <div class="metric">
+        <dt>{% include 'factory/includes/icon.html' with name='cart' only %} Sold today</dt>
+        <dd>{{ sales_today|floatformat:"0g" }} <span class="metric-unit">pcs</span></dd>
+      </div>
+    {% endif %}
+    <div class="metric{% if stock_alert_count %} metric-stock{% endif %}">
+      <dt>{% include 'factory/includes/icon.html' with name='alert' only %} Low-stock items</dt>
+      <dd>{{ stock_alert_count|floatformat:"0g" }} <span class="metric-unit">item{{ stock_alert_count|pluralize }}</span></dd>
+    </div>
+  </dl>
+
+  <div class="overview-grid dashboard-overview">
+    <section class="ims-panel dashboard-chart-panel" aria-labelledby="activity-heading">
+      <div class="dashboard-panel-head">
+        <div>
+          <h2 id="activity-heading">Production{% if user.is_superuser %} &amp; sales{% endif %}</h2>
+          <p>Last 7 days</p>
+        </div>
+        <div class="dashboard-chart-key" aria-hidden="true">
+          <span><i></i> Produced</span>
+          {% if user.is_superuser %}<span><i class="sold"></i> Sold</span>{% endif %}
+        </div>
+      </div>
+      <div class="dashboard-chart" aria-hidden="true">
+        <div class="chart-scale">
+          {% for tick in axis_ticks %}<span>{{ tick|floatformat:"0g" }}</span>{% endfor %}
+        </div>
+        <div class="chart-plot">
+          {% for activity in daily_activity %}
+            <div class="chart-day">
+              <div class="chart-bars">
+                <span style="--bar-height:{{ activity.produced_height }}%" title="{{ activity.day|date:'j M' }}, produced {{ activity.produced }}"></span>
+                {% if user.is_superuser %}
+                  <span class="sold" style="--bar-height:{{ activity.sold_height }}%" title="{{ activity.day|date:'j M' }}, sold {{ activity.sold }}"></span>
+                {% endif %}
+              </div>
+              <span class="chart-date">{{ activity.day|date:"j M" }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <details class="activity-data">
+        <summary>Daily totals</summary>
+        <div class="table-scroll">
+          <table class="ims-table">
+            <thead><tr><th scope="col">Date</th><th scope="col">Produced (pcs)</th>{% if user.is_superuser %}<th scope="col">Sold (pcs)</th>{% endif %}</tr></thead>
+            <tbody>
+              {% for activity in daily_activity %}
+                <tr><td>{{ activity.day|date:"j M" }}</td><td>{{ activity.produced }}</td>{% if user.is_superuser %}<td>{{ activity.sold }}</td>{% endif %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section class="ims-panel dashboard-alerts" aria-labelledby="stock-heading">
+      <div class="dashboard-panel-head">
+        <h2 id="stock-heading">Stock alerts</h2>
+        {% if stock_alert_count %}<span class="stock-status stock-warning">{{ stock_alert_count }} item{{ stock_alert_count|pluralize }}</span>{% endif %}
+      </div>
+      {% if stock_alert_count %}
+        <ul class="stock-list">
+          {% for item in raw_alerts %}
+            <li><span>{{ item.name }} <small>{{ item.sku }}</small></span><strong>{{ item.quantity|floatformat:"-3g" }} {{ item.get_unit_display|lower }} left</strong></li>
+          {% endfor %}
+          {% for item in finished_alerts %}
+            <li><span>{{ item.name }} <small>{{ item.sku }}</small></span><strong>{{ item.quantity|floatformat:"0g" }} pcs left</strong></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty-message">No low-stock items.</p>
+      {% endif %}
+      <div class="stock-alert-links">
+        <a href="{% url 'raw_materials' %}?stock=low" aria-label="View low raw material stock">Raw material alerts</a>
+        <a href="{% url 'finished_goods' %}?stock=low" aria-label="View low product stock">Product stock alerts</a>
+      </div>
+    </section>
+  </div>
+
+  {% if perms.factory.view_productionbatch %}
+    <section class="ims-panel ims-recent" aria-labelledby="production-heading">
+      <div class="dashboard-panel-head"><h2 id="production-heading">Recent production</h2><a href="{% url 'production_list' %}">View batches</a></div>
+      <div class="table-scroll"><table class="ims-table">
+        <thead><tr><th scope="col">Batch</th><th scope="col">Product</th><th scope="col">Output</th><th scope="col">Date</th></tr></thead>
+        <tbody>
+          {% for batch in recent_batches %}
+            <tr>
+              <th scope="row"><a href="{% url 'production_detail' batch.pk %}">{{ batch }}</a></th>
+              <td>{% for line in batch.outputs.all %}<div>{{ line.product.name }}</div>{% empty %}—{% endfor %}</td>
+              <td>{{ batch.output_total|floatformat:"0g" }} pcs</td>
+              <td>{{ batch.production_date|date:"j M Y" }}</td>
+            </tr>
+          {% empty %}<tr><td colspan="4">No production batches recorded.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  {% endif %}
+
+  {% if user.is_superuser %}
+    <section class="ims-panel ims-recent" aria-labelledby="sales-heading">
+      <div class="dashboard-panel-head"><h2 id="sales-heading">Recent sales</h2><a href="{% url 'sales_list' %}">View sales</a></div>
+      <div class="table-scroll"><table class="ims-table">
+        <thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Total (NPR)</th></tr></thead>
+        <tbody>{% for sale in recent_sales %}
+          <tr><td><a href="{% url 'sale_detail' sale.pk %}">{{ sale.invoice_number }}</a></td><td>{{ sale.sale_date|date:"j M Y" }}</td><td>{{ sale.customer.name }}</td><td>{{ sale.total|floatformat:"2g" }}</td></tr>
+        {% empty %}<tr><td colspan="4">No sales recorded.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}{{ sale.invoice_number }} | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading">
+    <h1>{{ sale.invoice_number }}</h1>
+    <div class="hero-actions">
+      <a href="{% url 'sales_list' %}">All sales</a>
+      <a class="action action-outline action-small" href="{% url 'sale_print' sale.pk %}">Print invoice</a>
+      {% if download_available %}<a class="action action-small" href="{% url 'sale_pdf' sale.pk %}">Download PDF</a>{% endif %}
+    </div>
+  </div>
+  <section class="ims-panel">
+    <p><strong>Customer</strong> {{ sale.customer.name }} <span class="metadata-separator">·</span> <strong>Date</strong> {{ sale.sale_date|date:"j M Y" }}</p>
+    {% if sale.customer.pan_vat_number %}<p><strong>PAN/VAT</strong> {{ sale.customer.pan_vat_number }}</p>{% endif %}
+    {% if sale.notes %}<p>{{ sale.notes|linebreaksbr }}</p>{% endif %}
+    <div class="table-scroll"><table class="ims-table">
+      <thead><tr><th scope="col">Product</th><th scope="col">Pieces</th><th scope="col">Price per piece</th><th scope="col">Amount</th></tr></thead>
+      <tbody>{% for line in sale.lines.all %}
+        <tr><td>{{ line.product }}</td><td>{{ line.quantity }}</td><td>Rs. {{ line.unit_price|floatformat:"2g" }}</td><td>Rs. {{ line.line_total|floatformat:"2g" }}</td></tr>
+      {% endfor %}</tbody>
+      <tfoot><tr><th scope="row" colspan="3">Total (NPR)</th><td><strong>Rs. {{ sale.total|floatformat:"2g" }}</strong></td></tr></tfoot>
+    </table></div>
+  </section>
+{% endblock %}

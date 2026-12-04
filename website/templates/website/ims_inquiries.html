@@ -1,0 +1,40 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}Wholesale Inquiries | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading">
+    <div><h1>Wholesale inquiries</h1><p>Requests submitted through the Kripa Group website</p></div>
+    <a class="action action-outline" href="{% url 'ims:dashboard' %}">Dashboard</a>
+  </div>
+  <section class="ims-panel">
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-center mb-3">
+      <label for="inquiry-status">Status</label>
+      <select class="form-select w-auto" id="inquiry-status" name="status">
+        <option value="">All inquiries</option>
+        {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="action action-outline" type="submit">Filter</button>
+    </form>
+    {% for inquiry in page %}
+      <details class="border-top py-3">
+        <summary><strong>{{ inquiry.organization }}</strong> · {{ inquiry.get_status_display }} · {{ inquiry.created_at|date:"j M Y, g:i a" }}</summary>
+        <dl class="mt-3">
+          <dt>Contact</dt><dd>{{ inquiry.contact_name }} · {{ inquiry.phone }} · {{ inquiry.district }}</dd>
+          {% if inquiry.product.finished_good %}<dt>IMS stock record</dt><dd>{{ inquiry.product.finished_good }}</dd>{% endif %}
+          {% if inquiry.estimated_quantity %}<dt>Estimated quantity</dt><dd>{{ inquiry.estimated_quantity }}</dd>{% endif %}
+          <dt>Order details</dt><dd>{{ inquiry.order_details|linebreaksbr }}</dd>
+          {% if inquiry.quote_summary %}<dt>Attached estimate</dt><dd>{{ inquiry.quote_summary|linebreaksbr }}</dd>{% endif %}
+        </dl>
+        {% if user.is_staff and perms.website.change_wholesaleinquiry %}
+          <a class="action action-outline" href="{% url 'admin:website_wholesaleinquiry_change' inquiry.pk %}">Update status</a>
+        {% endif %}
+      </details>
+    {% empty %}<p>No inquiries match this status.</p>{% endfor %}
+    {% if page.has_other_pages %}
+      <nav aria-label="Inquiry pages" class="d-flex gap-3 align-items-center mt-3">
+        {% if page.has_previous %}<a href="?status={{ status|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?status={{ status|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endblock %}

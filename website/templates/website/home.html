@@ -1,0 +1,61 @@
+{% extends "website/base.html" %}
+{% load static %}
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="shell hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Stationery manufacturing in Nepal</p>
+     <h1 id="hero-title">Made in Pokhara.<br><span>For classrooms and workplaces across Nepal.</span></h1>
+      <p class="hero-lead">Notebooks, exercise copies and stationery for schools, offices and retailers.</p>
+      <div class="button-row">
+        <a class="button button-amber" href="{% url 'shop:catalog' %}">Shop with Us →</a>
+        <a class="button button-outline" href="{% url 'website:products' %}">Explore Products</a>
+        <a class="button button-outline" href="{% url 'website:quote' %}">Get a Quote</a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="{% static 'website/notebooks.webp' %}" alt="Navy and kraft notebooks beside an open ruled exercise copy" width="1400" height="933" fetchpriority="high">
+      <div class="hero-caption"><span>Kripa Group</span><span>Copy, notebook &amp; stationery manufacturing</span></div>
+    </div>
+  </div>
+  <div class="shell credibility">
+    <div><span aria-hidden="true" class="line-icon">▤</span><span><strong>60–100 GSM</strong><small>High-brightness paper</small></span></div>
+    <div><span aria-hidden="true" class="line-icon">→</span><span><strong>Delivery Across Nepal</strong><small>For retail and wholesale orders</small></span></div>
+    <div><span aria-hidden="true" class="line-icon">✦</span><span><strong>Custom Covers</strong><small>For schools and corporate orders</small></span></div>
+  </div>
+</section>
+<section class="shell section home-catalog" aria-labelledby="home-catalog-title">
+  <div class="section-head">
+    <div><p class="eyebrow">Our stationery</p><h2 id="home-catalog-title">For school, work and everyday use</h2></div>
+    <a class="button button-outline" href="{% url 'website:products' %}">View All Products</a>
+  </div>
+  <div class="product-grid">
+    {% for product in highlights %}
+      <article class="product-card">
+        {% include "website/catalog_art.html" with photo_url=product.photo_url image_key=product.catalog_image category=product.category name=product.name only %}
+        <div class="product-info"><h3>{{ product.name }}</h3><p>{{ product.category_label }}</p>{% if product.retail_price %}<p><strong>NPR {{ product.retail_price|floatformat:"2g" }}</strong></p>{% endif %}</div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+<section class="home-business">
+  <div class="shell section info-grid">
+    <div>
+      <p class="eyebrow">Kripa Group Pokhara</p><h2>Made for the way you use paper</h2>
+      <p>Find practice copies for the classroom, graph and math copies for assignments, and registers and ledgers for offices and shops.</p>
+      <p>Ordering for a school, office or store? Send the products, quantities and delivery area you need so we can quote your order.</p>
+      <div class="button-row"><a class="button button-amber" href="{% url 'website:quote' %}">Get a Quote</a><a class="button button-outline" href="{% url 'website:about' %}">About Us</a></div>
+    </div>
+    <img src="{% static 'website/notebooks.webp' %}" width="1400" height="933" loading="lazy" alt="A stack of bound notebooks and a ruled exercise book">
+  </div>
+</section>
+<section class="shell section info-grid" aria-labelledby="visit-title">
+  <div>
+    <p class="eyebrow">Visit us</p><h2 id="visit-title">Find us in Pokhara</h2><p>{{ contact.address }}</p>
+    {% if contact.phones %}<p><a class="text-link" href="tel:{{ contact.phones.0.href }}">{{ contact.phones.0.label }}</a></p>{% endif %}
+    {% if contact.email %}<p><a class="text-link" href="mailto:{{ contact.email }}">{{ contact.email }}</a></p>{% endif %}
+    <p><a class="button button-navy" href="{% url 'website:contact' %}">Contact Us</a></p>
+  </div>
+  {% include "website/location_map.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}Stock Receipts | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading"><h1>Stock receipts</h1><a class="action" href="{% url 'receipt_create' %}">Receive materials</a></div>
+  <section class="ims-panel">
+    <div class="table-scroll"><table class="ims-table">
+      <thead><tr>
+        <th scope="col">Receipt</th><th scope="col">Date</th><th scope="col">Material</th>
+        <th scope="col">Supplier</th><th scope="col">Quantity</th><th scope="col">Total (NPR)</th>
+      </tr></thead>
+      <tbody>{% for receipt in page.object_list %}
+        <tr>
+          <th scope="row">{{ receipt }}{% if receipt.reference %}<span class="cell-part">{{ receipt.reference }}</span>{% endif %}</th>
+          <td>{{ receipt.receipt_date|date:"j M Y" }}</td><td>{{ receipt.material }}</td>
+          <td>{{ receipt.supplier.name }}</td><td>{{ receipt.quantity|floatformat:"-3" }} {{ receipt.get_unit_display|lower }}</td>
+          <td>Rs. {{ receipt.total|floatformat:"2g" }}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+    {% if not page.object_list %}<p class="empty-message">No stock receipts recorded.</p>{% endif %}
+    {% include "factory/pagination.html" %}
+  </section>
+{% endblock %}

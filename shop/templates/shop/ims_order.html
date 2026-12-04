@@ -1,0 +1,44 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}Order {{ order }} | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading">
+    <div><h1>Order {{ order }}</h1><p class="ims-date">{{ order.get_status_display }} · {{ order.created_at|date:"j M Y, g:i a" }}</p></div>
+    <a class="action action-outline" href="{% url 'ims:website_orders' %}">Back to Website Orders</a>
+  </div>
+  <div class="overview-grid dashboard-overview">
+    <section class="ims-panel">
+      <h2>Delivery details</h2>
+      <dl>
+        <dt>Customer</dt><dd>{{ order.name }}</dd>
+        <dt>Email</dt><dd><a href="mailto:{{ order.email }}">{{ order.email }}</a></dd>
+        <dt>Phone</dt><dd>{{ order.phone }}</dd>
+        <dt>Address</dt><dd>{{ order.address|linebreaksbr }} · {{ order.district }}</dd>
+        {% if order.notes %}<dt>Customer notes</dt><dd>{{ order.notes|linebreaksbr }}</dd>{% endif %}
+      </dl>
+    </section>
+    <section class="ims-panel">
+      <h2>Fulfillment</h2>
+      {% if form %}
+        <form class="ims-fields" method="post">
+          {% csrf_token %}{{ form.as_div }}
+          <button type="submit" class="action">Update Status</button>
+        </form>
+      {% else %}<p>{{ order.get_status_display }}</p>{% endif %}
+      {% if order.status == "received" %}
+        <h3 class="ims-subhead">Customer feedback</h3>
+        {% if order.feedback_at %}
+          <p><strong>{{ order.feedback_rating }} / 5</strong> · {{ order.feedback_at|date:"j M Y, g:i a" }}</p>
+          {% if order.feedback_comment %}<p>{{ order.feedback_comment|linebreaksbr }}</p>{% endif %}
+        {% else %}<p>The customer can leave feedback in My Orders.</p>{% endif %}
+      {% endif %}
+    </section>
+  </div>
+  <section class="ims-panel ims-recent">
+    <h2>Order items</h2>
+    <div class="table-scroll"><table class="ims-table">
+      <thead><tr><th scope="col">Product</th><th scope="col">IMS SKU</th><th scope="col">Packs</th><th scope="col">Units per pack</th><th scope="col">Pack price</th><th scope="col">Total</th></tr></thead>
+      <tbody>{% for line in order.lines.all %}<tr><th scope="row">{{ line.product_name }}</th><td>{{ line.ims_sku|default:"—" }}</td><td>{{ line.packs }}</td><td>{{ line.units_per_pack }}</td><td>NPR {{ line.price|floatformat:"2g" }}</td><td>NPR {{ line.amount|floatformat:"2g" }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><th scope="row" colspan="5">Subtotal</th><td>NPR {{ order.subtotal|floatformat:"2g" }}</td></tr></tfoot>
+    </table></div>
+  </section>
+{% endblock %}

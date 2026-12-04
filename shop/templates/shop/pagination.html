@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<nav class="shop-pagination" aria-label="Pages">
+  {% if page.has_previous %}<a class="text-link" href="?page={{ page.previous_page_number }}&amp;category={{ category|urlencode }}&amp;q={{ search|urlencode }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="text-link" href="?page={{ page.next_page_number }}&amp;category={{ category|urlencode }}&amp;q={{ search|urlencode }}">Next</a>{% endif %}
+</nav>
+{% endif %}

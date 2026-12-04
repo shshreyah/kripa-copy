@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sales Invoice {{ sale.invoice_number }} | Kripa Group{% endblock %}
+{% block page_body %}
+  <main class="invoice-sheet">
+    <nav class="hero-actions invoice-tools" aria-label="Invoice actions">
+      <a href="{% url 'sale_detail' sale.pk %}">Return to sale</a>
+      <button class="action action-small" data-print-invoice type="button" hidden>Print or save to PDF</button>
+    </nav>
+    <header class="invoice-heading"><h1>Kripa Group</h1><h2>Sales invoice {{ sale.invoice_number }}</h2></header>
+    <p><strong>Date</strong> {{ sale.sale_date|date:"j M Y" }}</p>
+    <p><strong>Customer</strong> {{ sale.customer.name }}</p>
+    {% if sale.customer.address %}<p>{{ sale.customer.address|linebreaksbr }}</p>{% endif %}
+    {% if sale.customer.pan_vat_number %}<p><strong>PAN/VAT</strong> {{ sale.customer.pan_vat_number }}</p>{% endif %}
+    <div class="table-scroll">
+      <table class="ims-table">
+        <thead><tr><th scope="col">Product</th><th scope="col">Pieces</th><th scope="col">Price per piece</th><th scope="col">Amount</th></tr></thead>
+        <tbody>{% for line in sale.lines.all %}
+          <tr><td>{{ line.product }}</td><td>{{ line.quantity }}</td><td>Rs. {{ line.unit_price|floatformat:"2g" }}</td><td>Rs. {{ line.line_total|floatformat:"2g" }}</td></tr>
+        {% endfor %}</tbody>
+        <tfoot><tr><th scope="row" colspan="3">Total (NPR)</th><td><strong>Rs. {{ sale.total|floatformat:"2g" }}</strong></td></tr></tfoot>
+      </table>
+    </div>
+    {% if sale.notes %}<p class="invoice-notes"><strong>Notes</strong> {{ sale.notes|linebreaksbr }}</p>{% endif %}
+  </main>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'factory/js/print_invoice.js' %}"></script>{% endblock %}

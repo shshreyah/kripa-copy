@@ -1,0 +1,20 @@
+body:has(.auth-layout) {
+  background: #101114;
+  color: #ececf1;
+}
+body:has(.auth-layout) :is(.site-header, .site-footer, .auth-card) {
+  background: #17181d;
+  border-color: #383946;
+  color: #ececf1;
+}
+body:has(.auth-layout) :is(.wordmark, .return-link, .site-footer span, .auth-field label) {
+  color: #ececf1;
+}
+body:has(.auth-layout) .eyebrow {
+  color: #afbbf3;
+}
+.auth-layout .auth-field input {
+  color: #ececf1;
+  background: #101114;
+  border-color: #4c4e60;
+}

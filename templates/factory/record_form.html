@@ -1,0 +1,13 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}{{ title }} | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading"><h1>{{ title }}</h1><a href="{% url back_route %}">Back to list</a></div>
+  <section class="ims-panel form-panel">
+    {% if record and is_stock %}<p>On hand: <strong>{{ record.quantity|floatformat:"-3" }} {% if record.unit %}{{ record.get_unit_display|lower }}{% else %}pcs{% endif %}</strong></p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="ims-fields">{{ form.as_div }}</div>
+      <button class="action" type="submit">{{ submit_label|default:"Save record" }}</button>
+    </form>
+  </section>
+{% endblock %}

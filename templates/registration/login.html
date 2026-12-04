@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign In | Kripa Group IMS{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'website/ims-login.css' %}">
+{% endblock %}
+{% block content %}
+  <div class="site-shell auth-layout">
+    <section class="auth-card" aria-labelledby="sign-in-heading">
+      <p class="eyebrow">Kripa Group IMS</p>
+      <h1 id="sign-in-heading">Sign in</h1>
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <form method="post" action="{% url 'ims:login' %}">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% for field in form.visible_fields %}
+          <div class="auth-field">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button class="action" type="submit">Login to IMS</button>
+      </form>
+      <div class="ims-login-links"><a class="return-link" href="{% url 'admin:index' %}">Admin sign-in</a></div>
+      <a class="return-link" href="{% url 'home' %}">Back to Kripa Group</a>
+    </section>
+  </div>
+{% endblock %}

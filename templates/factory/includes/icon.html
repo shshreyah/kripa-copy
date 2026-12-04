@@ -1,0 +1,31 @@
+<svg class="ims-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == 'book' %}
+    <rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4m-4 5h4m3-10h6m-6 5h6m-6 5h6"/>
+  {% elif name == 'home' %}
+    <path d="m3 10 9-7 9 7m-2-1v11H5V9m5 11v-6h4v6"/>
+  {% elif name == 'box' %}
+    <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm-9 5 9 5 9-5m-9 5v8M7.5 5.5l9 5"/>
+  {% elif name == 'layers' %}
+    <path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/>
+  {% elif name == 'receipt' %}
+    <path d="M8 10H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-3m-4-7v12m-4-4 4 4 4-4"/>
+  {% elif name == 'factory' %}
+    <path d="M3 21V11l6-4v5l6-5v5h3V3h3v18H3Zm4-5v1m5-1v1m5-1v1"/>
+  {% elif name == 'cart' %}
+    <path d="M2 4h3l3 11h11l2-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>
+  {% elif name == 'truck' %}
+    <path d="M2 6h13v11H8m-4 0H2V6Zm13 3h4l3 4v4h-2m-4 0h-1"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>
+  {% elif name == 'people' %}
+    <circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/>
+  {% elif name == 'report' %}
+    <path d="M3 21h18M5 21V13h3v8m3 0V8h3v13m3 0V3h3v18"/>
+  {% elif name == 'coins' %}
+    <ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v8c0 1.7 2.7 3 6 3s6-1.3 6-3V7M3 11c0 1.7 2.7 3 6 3s6-1.3 6-3m2-6c2.3.4 4 1.5 4 3v8c0 1.5-1.7 2.6-4 3m0-8c2.3-.4 4-1.5 4-3m-4 7c2.3-.4 4-1.5 4-3"/>
+  {% elif name == 'alert' %}
+    <path d="M10.3 4.9a2 2 0 0 1 3.4 0l7.6 13A2 2 0 0 1 19.6 21H4.4a2 2 0 0 1-1.7-3.1l7.6-13ZM12 9v4m0 3.7v.2"/>
+  {% elif name == 'plus' %}
+    <path d="M12 5v14M5 12h14"/>
+  {% elif name == 'menu' %}
+    <path d="M4 6h16M4 12h16M4 18h16"/>
+  {% endif %}
+</svg>

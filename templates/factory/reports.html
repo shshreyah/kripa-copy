@@ -1,0 +1,28 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}Reports | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading"><h1>Daily activity report</h1></div>
+  <form class="ims-panel register-filter" method="get">
+    {{ period.non_field_errors }}
+    {% for field in period %}
+      <div>{{ field.label_tag }} {{ field }} {{ field.errors }}</div>
+    {% endfor %}
+    <button class="action action-small" type="submit">Run report</button>
+  </form>
+  {% if totals %}
+    <dl class="metric-grid">
+      <div class="metric"><dt>Pieces produced</dt><dd>{{ totals.produced }}</dd></div>
+      <div class="metric"><dt>Pieces sold</dt><dd>{{ totals.sold }}</dd></div>
+      <div class="metric"><dt>Stock receipts</dt><dd>{{ totals.receipts }}</dd></div>
+      <div class="metric"><dt>Sales total (NPR)</dt><dd class="metric-currency">Rs. {{ totals.sales|floatformat:"2g" }}</dd></div>
+    </dl>
+    <section class="ims-panel">
+      <div class="table-scroll"><table class="ims-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Produced</th><th scope="col">Sold</th><th scope="col">Sales (NPR)</th><th scope="col">Receipts</th></tr></thead>
+        <tbody>{% for day, produced, sold, sales, receipts in rows %}
+          <tr><th scope="row">{{ day|date:"j M Y" }}</th><td>{{ produced }}</td><td>{{ sold }}</td><td>Rs. {{ sales|floatformat:"2g" }}</td><td>{{ receipts }}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    </section>
+  {% endif %}
+{% endblock %}

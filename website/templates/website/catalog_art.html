@@ -1,0 +1,10 @@
+{% load static %}
+{% if photo_url %}
+  <img class="shop-product-photo" src="{{ photo_url }}" alt="{{ name }}" loading="lazy" width="450" height="320">
+{% elif image_key %}
+  {% with 'website/catalog/'|add:image_key|add:'.webp' as image_path %}
+    <img class="shop-product-photo" src="{% static image_path %}" alt="{{ name }} illustration" loading="lazy" width="450" height="320">
+  {% endwith %}
+{% else %}
+  <div class="product-art product-{{ category }}" aria-hidden="true"><div class="paper-stack"></div><div class="cover"><i></i><span></span><b></b></div></div>
+{% endif %}

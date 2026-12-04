@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'factory/css/ims-dark.css' %}">
+  <link rel="stylesheet" href="{% static 'factory/css/ims-contrast.css' %}">
+  <script defer src="{% static 'factory/js/ims-navigation.js' %}"></script>
+{% endblock %}
+{% block page_body %}
+  <a class="skip-link" href="#ims-main">Skip to main content</a>
+  <div class="ims-layout ims-contrast">
+    <aside class="ims-sidebar">
+      <div class="ims-sidebar-header">
+        <a class="ims-brand" href="{% url 'dashboard' %}">
+          <span class="ims-brand-mark">{% include 'factory/includes/icon.html' with name='book' only %}</span>
+          <span><strong>Kripa Group</strong><small>Pokhara</small></span>
+        </a>
+        <button type="button" class="ims-nav-toggle" aria-controls="ims-navigation" aria-expanded="true" aria-label="Toggle workspace navigation" hidden>
+          {% include 'factory/includes/icon.html' with name='menu' only %}
+        </button>
+      </div>
+      {% with route=request.resolver_match.url_name %}
+        <nav class="ims-nav" id="ims-navigation" aria-label="IMS navigation">
+          <div class="ims-nav-label">Workspace</div>
+          <a href="{% url 'dashboard' %}" {% if route == 'dashboard' %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='home' only %} Dashboard</a>
+          {% url 'ims:website_orders' as website_orders_url %}
+          {% if website_orders_url and perms.shop.view_order %}
+            <a href="{{ website_orders_url }}" {% if 'website_order' in route %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='cart' only %} Website Orders</a>
+          {% endif %}
+          {% if perms.factory.view_rawmaterial %}
+            <a href="{% url 'raw_materials' %}" {% if 'raw_materials' in route or 'finished_goods' in route %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='box' only %} Inventory</a>
+          {% elif perms.factory.view_finishedgood %}
+            <a href="{% url 'finished_goods' %}" {% if 'finished_goods' in route %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='box' only %} Inventory</a>
+          {% endif %}
+          {% if user.is_superuser %}
+            <a href="{% url 'receipts' %}" {% if 'receipt' in route %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='receipt' only %} Stock receipts</a>
+          {% endif %}
+          {% if perms.factory.view_productionbatch %}
+            <a href="{% url 'production_list' %}" {% if 'production_' in route %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='factory' only %} Production</a>
+          {% endif %}
+          {% if user.is_superuser %}
+            <a href="{% url 'sales_list' %}" {% if 'sale' in route %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='cart' only %} Sales &amp; Invoices</a>
+            <a href="{% url 'suppliers' %}" {% if 'suppliers' in route %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='truck' only %} Suppliers</a>
+            <a href="{% url 'customers' %}" {% if 'customers' in route %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='people' only %} Customers</a>
+            <a href="{% url 'reports' %}" {% if route == 'reports' %}aria-current="page"{% endif %}>{% include 'factory/includes/icon.html' with name='report' only %} Reports</a>
+          {% endif %}
+        </nav>
+      {% endwith %}
+    </aside>
+    <div class="ims-workspace">
+      <header class="ims-bar">
+        <span>Inventory management</span>
+        <details class="ims-profile">
+          <summary>
+            <span class="ims-avatar" aria-hidden="true">KG</span>
+            {% if user.is_superuser %}Factory admin{% else %}Factory staff{% endif %}
+          </summary>
+          <div class="ims-profile-menu">
+            <span>{{ user.get_username }}</span>
+            <a href="{% url 'home' %}">Public website</a>
+            {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin workspace</a>{% endif %}
+            <form action="{% url 'logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit">Sign out</button>
+            </form>
+          </div>
+        </details>
+      </header>
+      <main class="ims-main" id="ims-main">
+        {% if messages %}
+          <div class="ims-messages" aria-live="polite">
+            {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+          </div>
+        {% endif %}
+        {% block ims_content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% endblock %}

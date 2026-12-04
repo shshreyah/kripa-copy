@@ -1,0 +1,2 @@
+{% firstof item.product.photo_url item.photo_url as photo %}
+{% include "website/catalog_art.html" with photo_url=photo image_key=item.product.catalog_image category=item.product.category name=item.product.name only %}

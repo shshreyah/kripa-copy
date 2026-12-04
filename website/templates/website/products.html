@@ -1,0 +1,32 @@
+{% extends "website/base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<section class="section shell" aria-labelledby="products-title">
+  <div class="section-head">
+    <div><p class="eyebrow">Product catalog</p><h1 class="site-title" id="products-title">Notebooks &amp; stationery</h1></div>
+    <a class="button button-navy" href="{% url 'shop:catalog' %}">Shop with Us</a>
+  </div>
+  {% if sample_catalog %}<p class="catalog-note">Sample catalog. For current prices and availability, visit the shop or request a quote.</p>{% endif %}
+  <nav class="shop-categories" aria-label="Product categories">
+    <a href="{% url 'website:products' %}"{% if not category %} aria-current="page"{% endif %}>All Products</a>
+    {% for key, label in categories %}<a href="?category={{ key }}"{% if category == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="product-grid">
+    {% for product in products %}
+      <article class="product-card">
+        {% include "website/catalog_art.html" with photo_url=product.photo_url image_key=product.catalog_image category=product.category name=product.name only %}
+        <div class="product-info">
+          <p class="product-category">{{ product.category_label }}</p><h3>{{ product.name }}</h3>
+          {% if product.gsm %}<p>{{ product.gsm }} GSM · {{ product.ruling }}</p>{% endif %}
+          {% if product.pages %}<p>{{ product.pages|join:", " }} pages</p>{% endif %}
+          {% if product.description %}<p>{{ product.description }}</p>{% endif %}
+          {% if product.retail_price %}<p><strong>NPR {{ product.retail_price|floatformat:"2g" }}</strong>{% if product.units_per_pack > 1 %} · {{ product.units_per_pack }} per pack{% endif %}</p>{% endif %}
+          <a class="product-link" href="{% url 'website:quote' %}?product={{ product.id|urlencode }}">Get a Quote →</a>
+        </div>
+      </article>
+    {% empty %}
+      <p>There are no products in this category right now. <a class="text-link" href="{% url 'website:quote' %}">Tell us what you need.</a></p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

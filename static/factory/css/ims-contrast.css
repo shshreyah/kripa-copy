@@ -1,0 +1,72 @@
+/* Keep the workspace backgrounds and foregrounds paired when the base theme is light. */
+.ims-layout.ims-contrast {
+  color-scheme: dark;
+  --page: #0b0c0e;
+  --surface: #15171b;
+  --surface-raised: #21242a;
+  --line: #444950;
+  --input-border: #778089;
+  --ink: #fff;
+  --muted: #cbd1d7;
+  --accent: #b8dfec;
+  --active: #283441;
+  --white: var(--surface);
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  min-height: 100dvh;
+}
+
+.ims-contrast .ims-workspace { background: var(--page); color: var(--ink); min-height: 100dvh; }
+.ims-contrast .ims-sidebar { background: #0e1013; color: var(--ink); }
+.ims-contrast :is(.ims-bar, .ims-panel, .metric, .stock-panel, .ims-profile-menu) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.ims-contrast .metric-stock { background: #292218; border-color: #80643b; }
+.ims-contrast .metric-stock dd { color: #fff; }
+
+.ims-contrast :is(h1, h2, h3, .metric dd, .ims-table, .ims-table td, label, legend) { color: var(--ink); }
+.ims-contrast :is(.metric dt, .ims-date, .cell-part, .dashboard-panel-head p, .chart-scale, .chart-date, .dashboard-chart-key, .stock-list small, .helptext, .empty-message, .ims-brand small) { color: var(--muted); }
+.ims-contrast .ims-table { font-size: .97rem; }
+.ims-contrast .ims-table thead th { background: var(--surface-raised); color: var(--ink); }
+.ims-contrast :is(.ims-nav a, .ims-brand, .ims-profile-menu button) { color: var(--ink); }
+.ims-contrast .ims-nav a { font-size: .97rem; font-weight: 600; }
+.ims-contrast .ims-nav a[aria-current="page"] { background: var(--active); color: var(--ink); font-weight: 750; }
+.ims-contrast .ims-nav a:hover { background: var(--surface-raised); }
+.ims-contrast .ims-main a:not(.action) { color: var(--accent); text-underline-offset: .18em; }
+
+.ims-contrast :is(.form-control, .form-select, input:not([type="hidden"], [type="checkbox"], [type="radio"]), textarea, select) {
+  background-color: var(--surface-raised);
+  color: var(--ink);
+  border-color: var(--input-border);
+}
+.ims-contrast :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+.ims-contrast .form-select:not([multiple]) {
+  appearance: auto;
+  background-image: none;
+}
+.ims-contrast .errorlist { color: #ffc0bb; }
+.ims-contrast .ims-messages p { background: #203d32; color: #eafff2; }
+
+.ims-contrast .ims-main .action {
+  background: #f1f4f7;
+  color: #101216;
+  border-color: #f1f4f7;
+}
+.ims-contrast .ims-main .action:hover { background: #cfe3ee; color: #101216; }
+.ims-contrast .ims-main .action-outline {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--input-border);
+}
+.ims-contrast .ims-main .action-outline:hover { background: var(--surface-raised); color: var(--ink); }
+.ims-contrast :focus-visible { outline-color: #a8d9f4; }
+
+.ims-contrast .stock-status { background: #253c32; color: #e1f9e9; }
+.ims-contrast .stock-warning { background: #3b2e1a; color: #ffe2a9; }
+.ims-contrast .inventory-tabs { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: .9rem; }
+.ims-contrast .ims-main .inventory-tabs [aria-current] { background: #e2eef5; color: #101216; border-color: #e2eef5; }

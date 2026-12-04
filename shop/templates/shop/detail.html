@@ -1,0 +1,39 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}{{ item.product.name }}{% endblock %}
+{% block head %}<script src="{% static 'shop/detail-quantity.js' %}" defer></script>{% endblock %}
+{% block content %}
+<section class="shell shop-section">
+  <a class="text-link" href="{% url 'shop:catalog' %}">Back to shop</a>
+  <div class="shop-detail store-product">
+    <div>{% include "shop/product_art.html" %}</div>
+    <div>
+      <p class="eyebrow">{{ item.product.get_category_display }}</p>
+      <h1>{{ item.product.name }}</h1>
+      {% firstof item.product.description item.description as description %}
+      {% if description %}<p class="store-description">{{ description|linebreaksbr }}</p>{% endif %}
+      {% if item.product.gsm %}<p class="store-specs">{{ item.product.gsm }} GSM · {{ item.product.get_ruling_type_display }}{% if item.product.page_options %} · {{ item.product.page_options|join:", " }} pages{% endif %}</p>{% endif %}
+      <p class="shop-price">NPR {{ item.effective_price|floatformat:"2g" }}{% if item.units_per_pack > 1 %} <small>per pack of {{ item.units_per_pack }}</small>{% endif %}</p>
+      {% if item.product.is_sample %}<p class="store-specs">Sample price · Kripa confirms availability after ordering</p>{% endif %}
+      <form class="store-buy" method="post" action="{% url 'shop:cart_update' item.pk %}">
+        {% csrf_token %}<input type="hidden" name="return_to" value="{% url 'shop:detail' item.pk %}">
+        <div class="store-quantity-line">
+          <label for="pack-count">Quantity{% if item.units_per_pack > 1 %} (packs){% endif %}</label>
+          <div class="store-quantity">
+            <button type="button" data-step="-1" aria-label="Decrease quantity" hidden>−</button>
+            <input type="number" name="packs" id="pack-count" min="1" max="{{ max_packs }}" value="1" inputmode="numeric" required>
+            <button type="button" data-step="1" aria-label="Increase quantity" hidden>+</button>
+          </div>
+        </div>
+        {% if item.available %}
+          <div class="store-purchase-actions">
+            <button class="button button-amber" name="action" value="buy" type="submit">Buy Now</button>
+            <button class="button button-navy" name="action" value="add" type="submit"><span class="store-icon store-icon-cart" aria-hidden="true"></span>Add to Cart</button>
+          </div>
+        {% else %}<p class="store-specs">Ask us about availability.</p>{% endif %}
+        <button class="button button-outline store-quote-action" name="action" value="quote" type="submit"><span class="store-icon store-icon-quote" aria-hidden="true"></span>Get a Quote</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

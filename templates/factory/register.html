@@ -1,0 +1,88 @@
+{% extends "factory/ims_base.html" %}
+{% block title %}{{ title }} | Kripa Group IMS{% endblock %}
+{% block ims_content %}
+  <div class="ims-heading">
+    <h1>{% if is_stock %}Inventory{% else %}{{ title }}{% endif %}</h1>
+    {% if user.is_superuser %}
+      {% with section|add:"_create" as create_route %}<a class="action" href="{% url create_route %}">Add {{ singular|lower }}</a>{% endwith %}
+    {% endif %}
+  </div>
+  {% if is_stock %}
+    <nav class="inventory-tabs" aria-label="Inventory stock type">
+      {% if perms.factory.view_rawmaterial %}<a class="action action-outline action-small" href="{% url 'raw_materials' %}"{% if section == 'raw_materials' %} aria-current="page"{% endif %}>Raw Materials</a>{% endif %}
+      {% if perms.factory.view_finishedgood %}<a class="action action-outline action-small" href="{% url 'finished_goods' %}"{% if section == 'finished_goods' %} aria-current="page"{% endif %}>Product Stock</a>{% endif %}
+    </nav>
+  {% endif %}
+  <section class="ims-panel" aria-label="{{ title }} register">
+    <form class="register-filter" method="get">
+      <div>
+        <label for="register-search">Search</label>
+        <input class="form-control" type="search" id="register-search" name="q" maxlength="120" value="{{ query }}"
+               placeholder="{% if is_stock %}Name or SKU{% else %}Name or PAN/VAT number{% endif %}">
+      </div>
+      {% if is_stock %}
+        <div>
+          <label for="stock-filter">Stock status</label>
+          <select class="form-select" id="stock-filter" name="stock">
+            <option value="">All stock</option>
+            <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>At or below reorder level</option>
+            <option value="available" {% if stock_filter == 'available' %}selected{% endif %}>Above reorder level</option>
+            <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>Out of stock</option>
+          </select>
+        </div>
+      {% endif %}
+      <button class="action action-small" type="submit">Filter</button>
+      {% if query or stock_filter %}<a href="{% url section %}">Clear</a>{% endif %}
+    </form>
+    <div class="table-scroll">
+      <table class="ims-table">
+        <thead><tr>
+          <th scope="col">Name</th>
+          {% if is_stock %}
+            <th scope="col">SKU</th><th scope="col">Category</th><th scope="col">Specifications</th>
+            <th scope="col">On hand</th><th scope="col">Reorder level</th><th scope="col">Status</th>
+          {% else %}
+            {% if section == 'customers' %}<th scope="col">Type</th>{% endif %}
+            <th scope="col">Contact</th><th scope="col">Phone</th><th scope="col">PAN/VAT</th>
+          {% endif %}
+          {% if user.is_superuser %}<th scope="col">Actions</th>{% endif %}
+        </tr></thead>
+        <tbody>
+          {% for item in page.object_list %}
+            <tr>
+              <th scope="row">{{ item.name }}</th>
+              {% if is_stock %}
+                <td>{{ item.sku }}</td><td>{{ item.get_category_display }}</td>
+                <td>
+                  {% if item.size %}{{ item.size }}{% endif %}
+                  {% if section == 'raw_materials' %}
+                    {% if item.gsm %}<span class="cell-part">{{ item.gsm }} GSM</span>{% endif %}
+                  {% else %}
+                    {% if item.ruling != 'na' %}<span class="cell-part">{{ item.get_ruling_display }}</span>{% endif %}
+                    {% if item.page_count %}<span class="cell-part">{{ item.page_count }} pages</span>{% endif %}
+                  {% endif %}
+                </td>
+                <td>{{ item.quantity|floatformat:"-3" }} {% if section == 'raw_materials' %}{{ item.get_unit_display|lower }}{% else %}pcs{% endif %}</td>
+                <td>{{ item.reorder_level|floatformat:"-3" }}</td>
+                <td>
+                  {% if item.quantity == 0 %}<span class="stock-status stock-warning">Out of stock</span>
+                  {% elif item.is_low_stock %}<span class="stock-status stock-warning">Low stock</span>
+                  {% else %}<span class="stock-status">In stock</span>{% endif %}
+                </td>
+              {% else %}
+                {% if section == 'customers' %}<td>{{ item.get_customer_type_display }}</td>{% endif %}
+                <td>{{ item.contact_person|default:"—" }}{% if item.email %}<span class="cell-part">{{ item.email }}</span>{% endif %}</td>
+                <td>{{ item.phone|default:"—" }}</td><td>{{ item.pan_vat_number|default:"—" }}</td>
+              {% endif %}
+              {% if user.is_superuser %}
+                <td>{% with section|add:"_edit" as edit_route %}<a href="{% url edit_route item.pk %}" aria-label="Edit {{ item.name }}">Edit</a>{% endwith %}</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if not page.object_list %}<p class="empty-message">No matching records.</p>{% endif %}
+    {% include "factory/pagination.html" %}
+  </section>
+{% endblock %}
